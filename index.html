@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizer — Bubble Sort</title>
+  <meta name="description"
+    content="Interactive Bubble Sort visualizer powered by D3.js and GSAP. Play, pause, step forward/backward through every comparison and swap." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN (v3) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom styles (cannot be done in Tailwind utilities alone) -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- D3.js v7 -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <!-- GSAP core + EasePack -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+</head>
+
+<body class="bg-[#0a0a0f] text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header class="border-b border-white/5 backdrop-blur-md bg-[#0a0a0f]/80 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Logo / title -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-brand-500/30">
+          DSA
+        </div>
+        <div>
+          <h1 class="text-base font-semibold leading-none text-white">DSA Visualizer</h1>
+          <p class="text-xs text-slate-400 leading-none mt-0.5">Algorithm animation playground</p>
+        </div>
+      </div>
+
+      <!-- Algorithm selector (extensible) -->
+      <nav class="flex gap-1">
+        <button class="algo-tab algo-tab-active" id="tab-bubble">Bubble Sort</button>
+        <button class="algo-tab algo-tab-disabled" disabled title="Coming soon">Merge Sort</button>
+        <button class="algo-tab algo-tab-disabled" disabled title="Coming soon">Quick Sort</button>
+        <button class="algo-tab algo-tab-disabled" disabled title="Coming soon">Heap Sort</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ MAIN CONTENT ═════════════════════════════ -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex flex-col gap-5">
+
+    <!-- Row 1: Visualization & Code Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Column 1 & 2: Visualization canvas -->
+      <section class="viz-card lg:col-span-2 relative overflow-hidden flex flex-col justify-between" aria-label="Sorting visualization">
+        <!-- Glow accent -->
+        <div class="pointer-events-none absolute -top-20 -left-20 w-64 h-64 rounded-full bg-brand-500/10 blur-3xl"></div>
+
+        <div>
+          <!-- Top row: title + status + info chips -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
+            <div class="flex items-center gap-3">
+              <h2 class="text-lg font-semibold text-white">Bubble Sort</h2>
+              <span id="status-badge" class="status-badge badge-idle">Ready</span>
+            </div>
+            <div id="algorithm-info" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- SVG visualization area -->
+          <div class="relative w-full" style="height: 340px;">
+            <svg id="viz-svg"
+              class="w-full h-full"
+              role="img"
+              aria-label="Bar chart showing the array being sorted">
+            </svg>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mt-4 relative z-10">
+          <div class="flex justify-between text-xs text-slate-500 mb-1 font-mono">
+            <span>Step <span id="step-counter">0</span> / <span id="total-steps">—</span></span>
+            <span class="text-slate-400">Progress</span>
+          </div>
+          <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+            <div id="progress-bar"
+              class="h-full bg-gradient-to-r from-brand-500 to-purple-500 rounded-full transition-[width] duration-75"
+              style="width: 0%">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Live Code Snippet Viewer -->
+      <section class="code-card relative overflow-hidden flex flex-col justify-between" aria-label="Algorithm Code Snippet">
+        <!-- Glow accent -->
+        <div class="pointer-events-none absolute -bottom-20 -right-20 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl"></div>
+
+        <div>
+          <p class="control-label mb-3">Live JavaScript Code</p>
+          <div class="code-container overflow-x-auto text-xs">
+            <div id="code-line-1" class="code-line"><span class="code-line-num">1</span><span>for (let i = 0; i &lt; n - 1; i++) {</span></div>
+            <div id="code-line-2" class="code-line"><span class="code-line-num">2</span><span>  for (let j = 0; j &lt; n - i - 1; j++) {</span></div>
+            <div id="code-line-3" class="code-line"><span class="code-line-num">3</span><span>    if (arr[j] &gt; arr[j + 1]) {</span></div>
+            <div id="code-line-4" class="code-line text-slate-500"><span class="code-line-num">4</span><span>      // Swap elements</span></div>
+            <div id="code-line-5" class="code-line"><span class="code-line-num">5</span><span>      let temp = arr[j];</span></div>
+            <div id="code-line-6" class="code-line"><span class="code-line-num">6</span><span>      arr[j] = arr[j + 1];</span></div>
+            <div id="code-line-7" class="code-line"><span class="code-line-num">7</span><span>      arr[j + 1] = temp;</span></div>
+            <div id="code-line-8" class="code-line"><span class="code-line-num">8</span><span>    }</span></div>
+            <div id="code-line-9" class="code-line"><span class="code-line-num">9</span><span>  }</span></div>
+            <div id="code-line-10" class="code-line"><span class="code-line-num">10</span><span>}</span></div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-500 font-mono mt-4 border-t border-white/5 pt-3 leading-relaxed">
+          Watch the lines highlight live as the visualization runs on the left.
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Row 2: Controls -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- Panel A: Playback controls -->
+      <div class="control-card col-span-1 flex flex-col justify-between min-h-[140px]">
+        <p class="control-label mb-2">Playback</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap py-2">
+          <button id="btn-restart"   class="ctrl-btn ctrl-btn-ghost" title="Restart" aria-label="Restart">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          </button>
+
+          <button id="btn-step-bwd"  class="ctrl-btn ctrl-btn-ghost" title="Step backward" aria-label="Step backward">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+
+          <button id="btn-play" class="ctrl-btn ctrl-btn-primary" title="Play" aria-label="Play">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 translate-x-0.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+
+          <button id="btn-pause" class="ctrl-btn ctrl-btn-primary hidden" title="Pause" aria-label="Pause">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+
+          <button id="btn-step-fwd"  class="ctrl-btn ctrl-btn-ghost" title="Step forward" aria-label="Step forward">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel B: Speed control -->
+      <div class="control-card col-span-1 flex flex-col justify-between min-h-[140px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="control-label">Speed</p>
+          <span id="speed-label" class="font-mono text-sm text-brand-400 font-medium">1.0×</span>
+        </div>
+        <div class="py-2">
+          <input id="speed-slider"
+            type="range" min="0.25" max="5" step="0.25" value="1"
+            class="range-slider w-full"
+            aria-label="Playback speed" />
+          <div class="flex justify-between text-xs text-slate-600 mt-1 font-mono">
+            <span>0.25×</span><span>1×</span><span>2×</span><span>5×</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel C: Random Generator -->
+      <div class="control-card col-span-1 flex flex-col justify-between min-h-[140px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="control-label">Array Size</p>
+          <span id="array-size-label" class="font-mono text-sm text-brand-400 font-medium">8</span>
+        </div>
+        <div class="py-2">
+          <input id="array-size-slider"
+            type="range" min="3" max="10" step="1" value="8"
+            class="range-slider w-full"
+            aria-label="Array size" />
+          <div class="flex justify-between text-xs text-slate-600 mt-1 font-mono mb-2">
+            <span>3</span><span>6</span><span>10</span>
+          </div>
+        </div>
+        <button id="btn-randomize" class="ctrl-btn-wide w-full mt-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 mr-2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          New Random Array
+        </button>
+      </div>
+
+      <!-- Panel D: Manual Array Input -->
+      <div class="control-card col-span-1 flex flex-col justify-between min-h-[140px]">
+        <div>
+          <p class="control-label mb-2">Manual Array Input</p>
+          <input id="input-custom-array"
+            type="text"
+            placeholder="e.g. 5, 3, 8, 2, 7"
+            class="custom-input-field w-full mb-1"
+            aria-label="Manually entered array" />
+          <p id="custom-array-error" class="text-[11px] text-red-400 font-mono hidden mb-1"></p>
+        </div>
+        <button id="btn-apply-custom" class="ctrl-btn-wide w-full">
+          Apply Custom Array
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Row 3: Legend -->
+    <div class="flex flex-wrap gap-4 px-1">
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#6366f1"></span>
+        <span>Unsorted</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#f59e0b"></span>
+        <span>Comparing</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span>Swapping</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span>Sorted</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer class="border-t border-white/5 py-4 text-center text-xs text-slate-600">
+    D3.js data binding · GSAP timeline · Generator pattern
+  </footer>
+
+  <!-- App entry point (ES module) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

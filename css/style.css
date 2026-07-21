@@ -1,0 +1,334 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   css/style.css  —  Custom styles that complement Tailwind utilities
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Design tokens ──────────────────────────────────────────────────────── */
+:root {
+  --brand:      #6366f1;
+  --brand-dim:  #4f46e5;
+  --glow:       rgba(99, 102, 241, 0.35);
+  --surface:    rgba(255, 255, 255, 0.03);
+  --surface-2:  rgba(255, 255, 255, 0.06);
+  --border:     rgba(255, 255, 255, 0.06);
+  --text-muted: #64748b;
+  --radius-card: 16px;
+  --radius-btn:  10px;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: #0a0a0f;
+  /* Subtle dot-grid background */
+  background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+.viz-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.02),
+    0 8px 32px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+}
+
+.control-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.control-card:hover {
+  border-color: rgba(255,255,255,0.10);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+}
+
+.control-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── Status badge ────────────────────────────────────────────────────────── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+.badge-idle    { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+.badge-playing { background: rgba(99,102,241,0.2);  color: #818cf8; border: 1px solid rgba(99,102,241,0.4); animation: pulse-brand 1.5s ease infinite; }
+.badge-paused  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.badge-done    { background: rgba(34,197,94,0.15);  color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+
+@keyframes pulse-brand {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
+  50%       { box-shadow: 0 0 0 5px rgba(99,102,241,0); }
+}
+
+/* ── Control buttons ─────────────────────────────────────────────────────── */
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-size: 0;
+  flex-shrink: 0;
+}
+.ctrl-btn:active { transform: scale(0.94); }
+
+.ctrl-btn-primary {
+  background: linear-gradient(135deg, var(--brand) 0%, #8b5cf6 100%);
+  color: #fff;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(99,102,241,0.5), 0 4px 12px rgba(0,0,0,0.4);
+}
+.ctrl-btn-primary:hover {
+  box-shadow: 0 0 28px rgba(99,102,241,0.7), 0 4px 16px rgba(0,0,0,0.4);
+  transform: scale(1.06);
+}
+
+.ctrl-btn-ghost {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: #94a3b8;
+}
+.ctrl-btn-ghost:hover {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.15);
+  color: #e2e8f0;
+  transform: scale(1.05);
+}
+
+.ctrl-btn-wide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--radius-btn);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.ctrl-btn-wide:hover {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.15);
+  color: #f1f5f9;
+  transform: translateY(-1px);
+}
+.ctrl-btn-wide:active { transform: translateY(0); }
+
+/* ── Range slider ────────────────────────────────────────────────────────── */
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--brand) var(--val, 33%), rgba(255,255,255,0.1) var(--val, 33%));
+  outline: none;
+  cursor: pointer;
+}
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid #0a0a0f;
+  box-shadow: 0 0 10px rgba(99,102,241,0.6);
+  cursor: grab;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.range-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.25);
+  box-shadow: 0 0 18px rgba(99,102,241,0.8);
+}
+.range-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid #0a0a0f;
+  box-shadow: 0 0 10px rgba(99,102,241,0.6);
+  cursor: grab;
+}
+
+/* ── Algorithm tab nav ───────────────────────────────────────────────────── */
+.algo-tab {
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  color: #64748b;
+  background: transparent;
+}
+.algo-tab:hover:not(:disabled) {
+  color: #94a3b8;
+  background: var(--surface-2);
+}
+.algo-tab-active {
+  color: #e2e8f0;
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.algo-tab-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Info chips ──────────────────────────────────────────────────────────── */
+.info-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.07);
+  color: #94a3b8;
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────── */
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── SVG bar styles ──────────────────────────────────────────────────────── */
+/* Bars themselves are styled via D3/GSAP fill attrs, but we can add a
+   subtle drop-shadow to the whole bars group */
+#viz-svg .bars-group {
+  filter: drop-shadow(0 4px 16px rgba(99,102,241,0.12));
+}
+
+#viz-svg .bar-label {
+  pointer-events: none;
+  user-select: none;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Scrollbar (webkit) ──────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ── Code snippet panel ──────────────────────────────────────────────────── */
+.code-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.02),
+    0 8px 32px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.code-card:hover {
+  border-color: rgba(255,255,255,0.10);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+}
+
+.code-container {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.code-line {
+  display: flex;
+  position: relative;
+  padding: 0.1rem 0.5rem;
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+  color: #94a3b8;
+}
+
+.code-line.active-line {
+  background: rgba(99, 102, 241, 0.12);
+  border-left-color: var(--brand);
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: inset 5px 0 20px rgba(99, 102, 241, 0.08);
+}
+
+.code-line-num {
+  width: 1.5rem;
+  text-align: right;
+  margin-right: 0.75rem;
+  color: #475569;
+  user-select: none;
+}
+
+/* ── Custom Text Input ───────────────────────────────────────────────────── */
+.custom-input-field {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  padding: 0.5rem 0.75rem;
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.custom-input-field:focus {
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ── Utility: hidden ─────────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
